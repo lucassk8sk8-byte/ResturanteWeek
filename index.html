@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planner Restaurante Week</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Paleta de Cores Frias e Minimalistas */
+            --bg-body: #f4f7f9;
+            --bg-card: #ffffff;
+            --primary: #4a6fa5; /* Azul Aço */
+            --secondary: #627d98; /* Cinza Azulado */
+            --accent: #9fb3c8;
+            --text-main: #243b53;
+            --text-light: #829ab1;
+            --border: #e1e7ef;
+            --success: #38b2ac; /* Verde Frio */
+            --column-header: #bcccdc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-main);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: var(--primary);
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+
+        /* Layout Kanban */
+        .kanban-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .column {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .column-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--column-header);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Cards dos Restaurantes */
+        .card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid var(--secondary);
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+        }
+
+        .card.visited {
+            border-left-color: var(--success);
+            background-color: #fafffe;
+        }
+        
+        /* Indicador visual de visitado no card */
+        .card.visited::after {
+            content: "✓";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 2px solid var(--success);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-right: 30px; /* Espaço para o check visual */
+        }
+
+        .restaurant-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .price-tag {
+            background-color: #e6fffa;
+            color: #2c7a7b;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .cuisine-type {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+
+        /* Menu Expansível */
+        details {
+            margin-top: 15px;
+            background: #f8fafc;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--primary);
+            font-weight: 500;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        summary::after {
+            content: "+";
+            font-size: 1.2rem;
+        }
+
+        details[open] summary::after {
+            content: "-";
+        }
+
+        .menu-content {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #486581;
+            line-height: 1.5;
+        }
+
+        .menu-section {
+            margin-bottom: 8px;
+        }
+        
+        .menu-section strong {
+            display: block;
+            color: var(--secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        /* Checkbox Customizado */
+        .visit-control {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .custom-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--success);
+        }
+
+        .visit-label {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Seção Financeira */
+        .finance-section {
+            max-width: 1000px;
+            margin: 60px auto 40px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .finance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .total-display {
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: var(--text-main);
+        }
+
+        .total-value {
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f4f8;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        input[type="text"], input[type="number"] {
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 8px;
+            width: 100%;
+            background: #f8fafc;
+            color: var(--text-main);
+            transition: border-color 0.2s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        select {
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 8px;
+            background: #fff;
+            width: 100%;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-light);
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .reset-btn {
+            display: block;
+            margin: 20px auto 0;
+            background: transparent;
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #ffecec;
+            border-color: #d64545;
+            color: #d64545;
+        }
+
+        @media (max-width: 600px) {
+            .column-header { text-align: center; }
+            .finance-header { flex-direction: column; text-align: center; }
+            td, th { padding: 8px 4px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Restaurante Week Planner</h1>
+
+    <div class="kanban-container">
+        
+        <div class="column">
+            <div class="column-header">Asa Norte <span>4 Opções</span></div>
+
+            <div class="card" data-name="Bla's" data-price="73.90">
+                <div class="card-header">
+                    <span class="restaurant-name">Bla's</span>
+                    <span class="price-tag">R$ 73,90</span>
+                </div>
+                <div class="cuisine-type">Contemporânea • Almoço</div>
+                <details>
+                    <summary>Ver Menu</summary>
+                    <div class="menu-content">
+                        <div class="menu-section">
+                            <strong>Entrada</strong>
+                            Polenta com ragout à bolonhesa OU Salada de bifum OU Bolinho de feijoada OU Gyoza.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Principal</strong>
+                            Boeuf Bourguignon OU Ancho na parrilla com purê de provolone OU Sobrecoxa defumada.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Sobremesa</strong>
+                            Tiramisù OU Abacaxi com sorbet OU Tapioca Brûlée.
+                        </div>
+                    </div>
+                </details>
+                <div class="visit-control">
+                    <input type="checkbox" class="custom-checkbox" onchange="toggleVisit(this)">
+                    <label class="visit-label" onclick="this.previousElementSibling.click()">Marcar como Visitado</label>
+                </div>
+            </div>
+
+            <div class="card" data-name="Kay Pacha" data-price="59.90">
+                <div class="card-header">
+                    <span class="restaurant-name">Kay Pacha</span>
+                    <span class="price-tag">R$ 59,90</span>
+                </div>
+                <div class="cuisine-type">Peruana • Almoço</div>
+                <details>
+                    <summary>Ver Menu</summary>
+                    <div class="menu-content">
+                        <div class="menu-section">
+                            <strong>Entrada</strong>
+                            Croquetas de Jamon OU Choripan de pirarucu.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Principal</strong>
+                            Boeuf Bourguignon OU Pirarucu a la meuniere OU Konigberger klopse.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Sobremesa</strong>
+                            Parfait de vainilla OU Tarta de queso.
+                        </div>
+                    </div>
+                </details>
+                <div class="visit-control">
+                    <input type="checkbox" class="custom-checkbox" onchange="toggleVisit(this)">
+                    <label class="visit-label" onclick="this.previousElementSibling.click()">Marcar como Visitado</label>
+                </div>
+            </div>
+
+            <div class="card" data-name="Castanho Café" data-price="59.90">
+                <div class="card-header">
+                    <span class="restaurant-name">Castanho Café</span>
+                    <span class="price-tag">R$ 59,90</span>
+                </div>
+                <div class="cuisine-type">Contemporânea • Almoço</div>
+                <details>
+                    <summary>Ver Menu</summary>
+                    <div class="menu-content">
+                        <div class="menu-section">
+                            <strong>Entrada</strong>
+                            Trio de Mini Pastéis OU Mix de Folhas Tricolore com Legumes Assados.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Principal</strong>
+                            Gnocchi Artesanal ao Pesto OU Risoto de Tomate com Crispi OU Mini Hambúrguer de Grão-de-Bico.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Sobremesa</strong>
+                            Cheesecake de Paçoca OU Panna Cotta de Café.
+                        </div>
+                    </div>
+                </details>
+                <div class="visit-control">
+                    <input type="checkbox" class="custom-checkbox" onchange="toggleVisit(this)">
+                    <label class="visit-label" onclick="this.previousElementSibling.click()">Marcar como Visitado</label>
+                </div>
+            </div>
+
+             <div class="card" data-name="Dona Lenha" data-price="74.90">
+                <div class="card-header">
+                    <span class="restaurant-name">Dona Lenha</span>
+                    <span class="price-tag">R$ 74,90</span>
+                </div>
+                <div class="cuisine-type">Mediterrânea • Jantar</div>
+                <details>
+                    <summary>Ver Menu</summary>
+                    <div class="menu-content">
+                        <div class="menu-section">
+                            <strong>Entrada</strong>
+                            Mini hambúrguer de picanha OU Ceviche pirarucu.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Principal</strong>
+                            Stifatho de angus OU Schiacciata jamon serrano OU Schiacciata turca.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Sobremesa</strong>
+                            Mousse de chocolate OU Palha italiana de pistaches.
+                        </div>
+                    </div>
+                </details>
+                <div class="visit-control">
+                    <input type="checkbox" class="custom-checkbox" onchange="toggleVisit(this)">
+                    <label class="visit-label" onclick="this.previousElementSibling.click()">Marcar como Visitado</label>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="column">
+            <div class="column-header">Asa Sul <span>4 Opções</span></div>
+
+            <div class="card" data-name="Domaine" data-price="73.90">
+                <div class="card-header">
+                    <span class="restaurant-name">Domaine</span>
+                    <span class="price-tag">R$ 73,90</span>
+                </div>
+                <div class="cuisine-type">Contemporânea • Almoço</div>
+                <details>
+                    <summary>Ver Menu</summary>
+                    <div class="menu-content">
+                        <div class="menu-section">
+                            <strong>Entrada</strong>
+                            Duo de pastel OU Salada de alface e rúcula.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Principal</strong>
+                            Pollo alla Pagliuca (Frango gratinado) OU Osso Gattuso (Cordeiro com risoto) OU Vitello Bergomi (Baby beef).
+                        </div>
+                        <div class="menu-section">
+                            <strong>Sobremesa</strong>
+                            Cheesecack Rivera OU Banana Barone.
+                        </div>
+                    </div>
+                </details>
+                <div class="visit-control">
+                    <input type="checkbox" class="custom-checkbox" onchange="toggleVisit(this)">
+                    <label class="visit-label" onclick="this.previousElementSibling.click()">Marcar como Visitado</label>
+                </div>
+            </div>
+
+             <div class="card" data-name="Forneria Di Capri" data-price="94.90">
+                <div class="card-header">
+                    <span class="restaurant-name">Forneria Di Capri</span>
+                    <span class="price-tag">R$ 94,90</span>
+                </div>
+                <div class="cuisine-type">Italiana • Jantar</div>
+                <details>
+                    <summary>Ver Menu</summary>
+                    <div class="menu-content">
+                        <div class="menu-section">
+                            <strong>Entrada</strong>
+                            Bruschetta di Brie OU Bruschetta al Pomodoro OU Pane di Capri.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Principal</strong>
+                            Pizza Alla Gricia OU Margherita OU Pera e Gorgonzola OU Calabresa OU Diavola.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Sobremesa</strong>
+                            Dolce Banana OU Brownie e Gelato.
+                        </div>
+                    </div>
+                </details>
+                <div class="visit-control">
+                    <input type="checkbox" class="custom-checkbox" onchange="toggleVisit(this)">
+                    <label class="visit-label" onclick="this.previousElementSibling.click()">Marcar como Visitado</label>
+                </div>
+            </div>
+
+            <div class="card" data-name="Iacina" data-price="59.90">
+                <div class="card-header">
+                    <span class="restaurant-name">Iacina</span>
+                    <span class="price-tag">R$ 59,90</span>
+                </div>
+                <div class="cuisine-type">Brasileira • Menu</div>
+                <details>
+                    <summary>Ver Menu</summary>
+                    <div class="menu-content">
+                        <div class="menu-section">
+                            <strong>Entrada</strong>
+                            Asinha Pavulagem OU Pico de gallo pai d’égua.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Principal</strong>
+                            Jambalaya do Pará OU Lambalaya Vegano OU Filé de coxa e sobrecoxa ao molho mole.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Sobremesa</strong>
+                            Pouding chômeur de macaxeira OU Cheesecake de goiabada.
+                        </div>
+                    </div>
+                </details>
+                <div class="visit-control">
+                    <input type="checkbox" class="custom-checkbox" onchange="toggleVisit(this)">
+                    <label class="visit-label" onclick="this.previousElementSibling.click()">Marcar como Visitado</label>
+                </div>
+            </div>
+
+            <div class="card" data-name="Verona" data-price="73.90">
+                <div class="card-header">
+                    <span class="restaurant-name">Verona</span>
+                    <span class="price-tag">R$ 73,90</span>
+                </div>
+                <div class="cuisine-type">Italiana • Menu</div>
+                <details>
+                    <summary>Ver Menu</summary>
+                    <div class="menu-content">
+                        <div class="menu-section">
+                            <strong>Entrada</strong>
+                            Arancino di Maiale OU Polenta Blue.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Principal</strong>
+                            Riso di Manzo OU Crema alla carbonara OU Risotto do cerrado.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Sobremesa</strong>
+                            Panna Cotta Giuleta OU Riso Dolci Brulee OU Gnocchi Melanzana (Veg).
+                        </div>
+                    </div>
+                </details>
+                <div class="visit-control">
+                    <input type="checkbox" class="custom-checkbox" onchange="toggleVisit(this)">
+                    <label class="visit-label" onclick="this.previousElementSibling.click()">Marcar como Visitado</label>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="column">
+            <div class="column-header">Região Central <span>2 Opções</span></div>
+
+             <div class="card" data-name="Cerrato" data-price="59.90">
+                <div class="card-header">
+                    <span class="restaurant-name">Cerrato</span>
+                    <span class="price-tag">R$ 59,90</span>
+                </div>
+                <div class="cuisine-type">Autoral • Almoço</div>
+                <details>
+                    <summary>Ver Menu</summary>
+                    <div class="menu-content">
+                        <div class="menu-section">
+                            <strong>Entrada</strong>
+                            Escondidinho na baguette OU Salada de verdes com burrata.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Principal</strong>
+                            Polpetone de mozarela OU Picadinho de filé OU Tilapia grelhada OU Filé suíno ao molho rústico.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Sobremesa</strong>
+                            Brownimisu OU Panna Cota.
+                        </div>
+                    </div>
+                </details>
+                <div class="visit-control">
+                    <input type="checkbox" class="custom-checkbox" onchange="toggleVisit(this)">
+                    <label class="visit-label" onclick="this.previousElementSibling.click()">Marcar como Visitado</label>
+                </div>
+            </div>
+
+            <div class="card" data-name="Vinalla Vinhos" data-price="93.90">
+                <div class="card-header">
+                    <span class="restaurant-name">Vinalla Vinhos</span>
+                    <span class="price-tag">R$ 93,90</span>
+                </div>
+                <div class="cuisine-type">Contemporânea • Jantar</div>
+                <details>
+                    <summary>Ver Menu</summary>
+                    <div class="menu-content">
+                        <div class="menu-section">
+                            <strong>Entrada</strong>
+                            Salada Alcoforado OU Bolinho de bacalhau.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Principal</strong>
+                            File mignon grelhado OU Polvo grelhado OU Meio galeto grelhado OU Espaguete de pupunha.
+                        </div>
+                        <div class="menu-section">
+                            <strong>Sobremesa</strong>
+                            Torta de limão OU Cartola de banana.
+                        </div>
+                    </div>
+                </details>
+                <div class="visit-control">
+                    <input type="checkbox" class="custom-checkbox" onchange="toggleVisit(this)">
+                    <label class="visit-label" onclick="this.previousElementSibling.click()">Marcar como Visitado</label>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="finance-section">
+        <div class="finance-header">
+            <h3>Resumo Financeiro & Notas</h3>
+            <div class="total-display">
+                Total Gasto: <span class="total-value" id="totalValue">R$ 0,00</span>
+            </div>
+        </div>
+
+        <table id="summaryTable">
+            <thead>
+                <tr>
+                    <th>Restaurante</th>
+                    <th>Valor Menu</th>
+                    <th width="120px">Nota (0-10)</th>
+                    <th width="150px">Voltaria?</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+        <div id="emptyMsg" class="empty-state">Nenhum restaurante visitado ainda.</div>
+
+        <button class="reset-btn" onclick="clearAllData()">Limpar tudo</button>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'rw_planner_data_v1';
+
+        // Carregar dados ao iniciar a página
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+        });
+
+        function loadState() {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            
+            // Iterar sobre os restaurantes salvos
+            for (const [name, info] of Object.entries(data)) {
+                // Encontrar o card
+                const card = document.querySelector(`.card[data-name="${name}"]`);
+                if (card) {
+                    // Marcar checkbox
+                    const checkbox = card.querySelector('.custom-checkbox');
+                    checkbox.checked = true;
+                    card.classList.add('visited');
+                    
+                    // Adicionar à tabela
+                    addToSummary(name, info.price, info.rating, info.returnVal);
+                }
+            }
+            updateTotal();
+        }
+
+        function toggleVisit(checkbox) {
+            const card = checkbox.closest('.card');
+            const name = card.getAttribute('data-name');
+            const price = parseFloat(card.getAttribute('data-price'));
+            
+            // Ler dados atuais
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+
+            if (checkbox.checked) {
+                // Adicionar
+                card.classList.add('visited');
+                data[name] = { 
+                    price: price, 
+                    rating: '', 
+                    returnVal: 'sim' 
+                };
+                addToSummary(name, price);
+            } else {
+                // Remover
+                card.classList.remove('visited');
+                delete data[name];
+                removeFromSummary(name);
+            }
+
+            // Salvar
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            updateTotal();
+        }
+
+        function addToSummary(name, price, savedRating = '', savedReturn = 'sim') {
+            const tbody = document.getElementById('tableBody');
+            const row = document.createElement('tr');
+            const safeId = 'row-' + name.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '');
+            
+            row.id = safeId;
+            row.dataset.name = name; // Para referência fácil ao editar
+            
+            row.innerHTML = `
+                <td><strong>${name}</strong></td>
+                <td>R$ ${price.toFixed(2).replace('.', ',')}</td>
+                <td>
+                    <input type="number" min="0" max="10" placeholder="-" 
+                           value="${savedRating}" 
+                           oninput="updateEntry('${name}', 'rating', this.value)">
+                </td>
+                <td>
+                    <select onchange="updateEntry('${name}', 'returnVal', this.value)">
+                        <option value="sim" ${savedReturn === 'sim' ? 'selected' : ''}>Sim</option>
+                        <option value="nao" ${savedReturn === 'nao' ? 'selected' : ''}>Não</option>
+                        <option value="talvez" ${savedReturn === 'talvez' ? 'selected' : ''}>Talvez</option>
+                    </select>
+                </td>
+            `;
+            
+            tbody.appendChild(row);
+            checkEmptyState();
+        }
+
+        function removeFromSummary(name) {
+            const safeId = 'row-' + name.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '');
+            const row = document.getElementById(safeId);
+            if (row) {
+                row.remove();
+            }
+            checkEmptyState();
+        }
+
+        function updateEntry(name, field, value) {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            if (data[name]) {
+                data[name][field] = value;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            }
+        }
+
+        function updateTotal() {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            let total = 0;
+            
+            for (const key in data) {
+                total += data[key].price;
+            }
+
+            document.getElementById('totalValue').innerText = 
+                'R$ ' + total.toFixed(2).replace('.', ',');
+        }
+
+        function checkEmptyState() {
+            const tbody = document.getElementById('tableBody');
+            const msg = document.getElementById('emptyMsg');
+            if (tbody.children.length === 0) {
+                msg.style.display = 'block';
+            } else {
+                msg.style.display = 'none';
+            }
+        }
+
+        function clearAllData() {
+            if(confirm('Tem certeza que deseja apagar todas as marcações?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
